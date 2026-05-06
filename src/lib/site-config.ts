@@ -1,35 +1,22 @@
-export type NavItem = {
-  readonly title: string;
-  readonly href: string;
-};
-
 export type SocialLink = {
   readonly title: string;
   readonly href: string;
   readonly username: string;
 };
 
+export type NavKey = "home" | "portfolio" | "blog" | "contact";
+
+export type NavItem = {
+  readonly key: NavKey;
+  readonly href: string;
+};
+
 export const siteConfig = {
   name: "Александр Поляков",
   shortName: "Поляков",
   initials: "AP",
-  role: "Python-разработчик",
-  description:
-    "Telegram-боты, чат-виджеты, парсеры и автоматизации на Python для малого бизнеса. Запуск за 1–2 недели, поддержка после сдачи.",
   url: "https://your-domain.com",
   ogImage: "/og.png",
-  locale: "ru_RU",
-  language: "ru",
-  keywords: [
-    "Telegram-бот",
-    "разработка ботов",
-    "чат-виджет",
-    "парсер сайтов",
-    "автоматизация",
-    "Python разработчик",
-    "интеграции",
-    "малый бизнес",
-  ],
   social: {
     telegram: {
       title: "Telegram",
@@ -43,10 +30,10 @@ export const siteConfig = {
     },
   } satisfies Record<string, SocialLink>,
   nav: [
-    { title: "Главная", href: "/" },
-    { title: "Портфолио", href: "/portfolio" },
-    { title: "Блог", href: "/blog" },
-    { title: "Контакт", href: "/contact" },
+    { key: "home", href: "/" },
+    { key: "portfolio", href: "/portfolio" },
+    { key: "blog", href: "/blog" },
+    { key: "contact", href: "/contact" },
   ] as const satisfies readonly NavItem[],
 } as const;
 

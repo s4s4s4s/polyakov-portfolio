@@ -6,12 +6,20 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site-config";
+import { localizedHref, withoutLocalePrefix } from "@/lib/i18n/config";
+import { useDictionary, useLocale } from "@/lib/i18n/dictionary-context";
 
 export function MainNav() {
-  const pathname = usePathname();
+  const rawPathname = usePathname();
+  const pathname = withoutLocalePrefix(rawPathname);
+  const dict = useDictionary();
+  const locale = useLocale();
 
   return (
-    <nav className="hidden items-center gap-6 md:flex" aria-label="Основная навигация">
+    <nav
+      className="hidden items-center gap-6 md:flex"
+      aria-label={dict.nav.home}
+    >
       {siteConfig.nav.map((item) => {
         const isActive =
           item.href === "/"
@@ -20,7 +28,7 @@ export function MainNav() {
         return (
           <Link
             key={item.href}
-            href={item.href}
+            href={localizedHref(item.href, locale)}
             aria-current={isActive ? "page" : undefined}
             className={cn(
               "text-sm font-medium transition-colors",
@@ -29,7 +37,7 @@ export function MainNav() {
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {item.title}
+            {dict.nav[item.key]}
           </Link>
         );
       })}

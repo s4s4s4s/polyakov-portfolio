@@ -4,9 +4,9 @@ import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { cn } from "@/lib/utils";
+import { useDictionary } from "@/lib/i18n/dictionary-context";
 import {
   CASE_CATEGORIES,
-  CASE_CATEGORY_LABELS,
   type CaseCategory,
 } from "@/types/case";
 
@@ -21,6 +21,7 @@ export function CategoryFilter({ counts, total }: CategoryFilterProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const dictionary = useDictionary();
   const [, startTransition] = React.useTransition();
 
   const current = searchParams.get("category") ?? "all";
@@ -45,13 +46,13 @@ export function CategoryFilter({ counts, total }: CategoryFilterProps) {
   return (
     <div
       role="tablist"
-      aria-label="Фильтр кейсов по категории"
+      aria-label={dictionary.portfolio.filterAriaLabel}
       className="flex flex-wrap gap-2"
     >
       <FilterChip
         active={current === "all"}
         onClick={() => setCategory("all")}
-        label="Все"
+        label={dictionary.portfolio.allFilter}
         count={total}
       />
       {CASE_CATEGORIES.map((cat) => {
@@ -62,7 +63,7 @@ export function CategoryFilter({ counts, total }: CategoryFilterProps) {
             key={cat}
             active={current === cat}
             onClick={() => setCategory(cat)}
-            label={CASE_CATEGORY_LABELS[cat]}
+            label={dictionary.caseCategories[cat]}
             count={count}
           />
         );

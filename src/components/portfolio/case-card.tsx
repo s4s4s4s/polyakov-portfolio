@@ -3,25 +3,28 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import {
-  CASE_CATEGORY_LABELS,
-  type CaseMeta,
-} from "@/types/case";
+import { localizedHref, type Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/dictionaries/ru";
+import { type CaseMeta } from "@/types/case";
 
 type CaseCardProps = {
   caseMeta: CaseMeta;
+  dictionary: Dictionary;
+  locale: Locale;
   className?: string;
   showStack?: boolean;
 };
 
 export function CaseCard({
   caseMeta,
+  dictionary,
+  locale,
   className,
   showStack = true,
 }: CaseCardProps) {
   return (
     <Link
-      href={`/portfolio/${caseMeta.slug}`}
+      href={localizedHref(`/portfolio/${caseMeta.slug}`, locale)}
       className={cn(
         "group relative flex h-full flex-col gap-4 rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/40",
         className,
@@ -29,7 +32,7 @@ export function CaseCard({
     >
       <div className="flex items-center justify-between gap-4">
         <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-          {CASE_CATEGORY_LABELS[caseMeta.category]}
+          {dictionary.caseCategories[caseMeta.category]}
         </span>
         <ArrowUpRight
           className="size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"

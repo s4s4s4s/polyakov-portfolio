@@ -5,9 +5,11 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
+import { useDictionary } from "@/lib/i18n/dictionary-context";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
+  const dict = useDictionary();
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
@@ -20,7 +22,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label={isDark ? "Светлая тема" : "Тёмная тема"}
+      aria-label={isDark ? dict.themeToggle.light : dict.themeToggle.dark}
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
       {mounted ? (

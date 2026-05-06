@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
@@ -8,27 +9,56 @@ import { ContactForm } from "@/components/contact/contact-form";
 import { TelegramButton } from "@/components/cta/telegram-button";
 import { FadeIn } from "@/components/motion/fade-in";
 import { siteConfig } from "@/lib/site-config";
+import {
+  isLocale,
+  localizedHref,
+  locales,
+  localeMeta,
+} from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 
-export const metadata: Metadata = {
-  title: "Контакт",
-  description:
-    "Напишите в Telegram или через форму — отвечу в течение дня и пришлю прикидку по срокам и стоимости.",
-  alternates: { canonical: "/contact" },
+type ContactPageProps = {
+  params: Promise<{ locale: string }>;
 };
 
-export default function ContactPage() {
+export async function generateMetadata({
+  params,
+}: ContactPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const dict = getDictionary(locale);
+
+  const languages = Object.fromEntries(
+    locales.map((loc) => [
+      localeMeta[loc].htmlLang,
+      `${siteConfig.url}/${loc}/contact`,
+    ]),
+  );
+
+  return {
+    title: dict.contact.metaTitle,
+    description: dict.contact.metaDescription,
+    alternates: { canonical: `/${locale}/contact`, languages },
+  };
+}
+
+export default async function ContactPage({ params }: ContactPageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const dictionary = getDictionary(locale);
+  const t = dictionary.contact;
+
   return (
     <Container size="narrow" className="py-16 sm:py-20">
       <FadeIn className="flex flex-col gap-3">
         <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Контакт
+          {t.eyebrow}
         </span>
         <h1 className="text-balance text-4xl font-medium tracking-tight sm:text-5xl">
-          Лучше всего — в Telegram
+          {t.title}
         </h1>
         <p className="text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
-          Так отвечаю быстрее всего и не теряю переписку. Если Telegram неудобен —
-          форма ниже отправит сообщение в тот же чат.
+          {t.subtitle}
         </p>
       </FadeIn>
 
@@ -39,10 +69,10 @@ export default function ContactPage() {
               {siteConfig.social.telegram.username}
             </span>
             <span className="text-sm text-muted-foreground">
-              Открыть чат и написать напрямую
+              {t.tgCardSubtitle}
             </span>
           </div>
-          <TelegramButton size="lg" />
+          <TelegramButton size="lg" label={dictionary.hero.primaryCta} />
         </div>
       </FadeIn>
 
@@ -50,7 +80,7 @@ export default function ContactPage() {
         <div className="mt-12 flex items-center gap-3">
           <div className="h-px flex-1 bg-border" />
           <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            Или через форму
+            {t.divider}
           </span>
           <div className="h-px flex-1 bg-border" />
         </div>
@@ -64,12 +94,12 @@ export default function ContactPage() {
 
       <FadeIn delay={0.2}>
         <div className="mt-16 flex items-center justify-between gap-4 rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground">
-          <span>Сначала хотите посмотреть, что я делаю?</span>
+          <span>{t.seePortfolio}</span>
           <Link
-            href="/portfolio"
+            href={localizedHref("/portfolio", locale)}
             className="group inline-flex items-center gap-1.5 font-medium text-foreground hover:text-primary"
           >
-            Кейсы
+            {t.portfolioLink}
             <ArrowRight
               className="size-4 transition-transform group-hover:translate-x-0.5"
               aria-hidden

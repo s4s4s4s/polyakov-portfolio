@@ -10,6 +10,11 @@ import type { SimpleIcon as SimpleIconData } from "simple-icons";
 
 import { Container } from "@/components/layout/container";
 import { SimpleIcon } from "@/components/icons/simple-icon";
+import type { Dictionary } from "@/lib/i18n/dictionaries/ru";
+
+type SectionProps = {
+  dictionary: Dictionary;
+};
 
 type TechItem =
   | { name: string; icon: SimpleIconData }
@@ -25,13 +30,16 @@ const techStack: readonly TechItem[] = [
   { name: "OpenAI", icon: null },
 ];
 
-export function TechStripSection() {
+export function TechStripSection({ dictionary }: SectionProps) {
   return (
-    <section className="border-b border-border/60 py-12" aria-label="Стек технологий">
+    <section
+      className="border-b border-border/60 py-12"
+      aria-label={dictionary.techStrip.eyebrow}
+    >
       <Container>
         <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
           <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            Чем работаю
+            {dictionary.techStrip.eyebrow}
           </span>
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {techStack.map((tech) => (
@@ -40,10 +48,7 @@ export function TechStripSection() {
                 className="inline-flex items-center gap-2 text-muted-foreground"
               >
                 {tech.icon ? (
-                  <SimpleIcon
-                    icon={tech.icon}
-                    className="size-4 opacity-70"
-                  />
+                  <SimpleIcon icon={tech.icon} className="size-4 opacity-70" />
                 ) : null}
                 <span className="font-mono text-sm">{tech.name}</span>
               </li>

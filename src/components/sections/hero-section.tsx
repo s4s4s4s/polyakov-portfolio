@@ -6,8 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/container";
 import { TelegramButton } from "@/components/cta/telegram-button";
 import { FadeIn } from "@/components/motion/fade-in";
+import { localizedHref, type Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/dictionaries/ru";
 
-export function HeroSection() {
+type HeroSectionProps = {
+  dictionary: Dictionary;
+  locale: Locale;
+};
+
+export function HeroSection({ dictionary, locale }: HeroSectionProps) {
+  const t = dictionary.hero;
   return (
     <section className="relative overflow-hidden border-b border-border/60 py-20 sm:py-28 lg:py-32">
       <div
@@ -17,23 +25,22 @@ export function HeroSection() {
       <Container>
         <FadeIn className="flex max-w-4xl flex-col gap-6">
           <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            Python · Telegram · Автоматизации
+            {t.eyebrow}
           </span>
           <h1 className="text-balance text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-            Малый бизнес теряет заявки между мессенджером и сайтом.
+            {t.title}
           </h1>
           <p className="max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
-            Боты, парсеры и автоматизации на Python — ловим клиента в момент
-            интереса. Запуск за 1–2 недели, фикс-цена, поддержка после сдачи.
+            {t.subtitle}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <TelegramButton size="lg" />
+            <TelegramButton size="lg" label={t.primaryCta} />
             <Button
               variant="outline"
               size="lg"
-              render={<Link href="/portfolio" />}
+              render={<Link href={localizedHref("/portfolio", locale)} />}
             >
-              Смотреть кейсы
+              {t.secondaryCta}
               <ArrowRight className="size-4" aria-hidden />
             </Button>
           </div>
@@ -43,9 +50,9 @@ export function HeroSection() {
                 className="size-1.5 rounded-full bg-primary shadow-[0_0_8px_oklch(0.789_0.157_161.46)]"
                 aria-hidden
               />
-              Сейчас беру 1–2 проекта в неделю
+              {t.availability}
             </span>
-            <span>Москва / удалённо</span>
+            <span>{t.location}</span>
           </div>
         </FadeIn>
       </Container>

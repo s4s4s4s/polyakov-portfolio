@@ -1,5 +1,6 @@
 import * as React from "react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { Container } from "@/components/layout/container";
 import { CaseCard } from "@/components/portfolio/case-card";
@@ -11,27 +12,54 @@ import {
   type CaseCategory,
   isCaseCategory,
 } from "@/types/case";
+import { isLocale, locales, localeMeta } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { siteConfig } from "@/lib/site-config";
 
-export const metadata: Metadata = {
-  title: "Портфолио",
-  description: `Кейсы ${siteConfig.name}: Telegram-боты, чат-виджеты, парсеры и автоматизации для малого бизнеса.`,
-  alternates: { canonical: "/portfolio" },
-  openGraph: {
-    title: `Портфолио — ${siteConfig.name}`,
-    description: `Кейсы Telegram-ботов, чат-виджетов, парсеров и автоматизаций.`,
-    url: "/portfolio",
-    type: "website",
-  },
-};
-
 type PortfolioPageProps = {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{ category?: string }>;
 };
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const dict = getDictionary(locale);
+
+  const languages = Object.fromEntries(
+    locales.map((loc) => [
+      localeMeta[loc].htmlLang,
+      `${siteConfig.url}/${loc}/portfolio`,
+    ]),
+  );
+
+  return {
+    title: dict.portfolio.metaTitle,
+    description: dict.portfolio.metaDescription,
+    alternates: {
+      canonical: `/${locale}/portfolio`,
+      languages,
+    },
+    openGraph: {
+      title: `${dict.portfolio.metaTitle} — ${siteConfig.name}`,
+      description: dict.portfolio.metaDescription,
+      url: `/${locale}/portfolio`,
+      type: "website",
+    },
+  };
+}
+
 export default async function PortfolioPage({
+  params,
   searchParams,
 }: PortfolioPageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const dictionary = getDictionary(locale);
   const { category } = await searchParams;
   const allCases = getAllCases();
 
@@ -54,14 +82,13 @@ export default async function PortfolioPage({
     <Container className="py-16 sm:py-20">
       <FadeIn className="flex max-w-2xl flex-col gap-3">
         <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Портфолио
+          {dictionary.portfolio.eyebrow}
         </span>
         <h1 className="text-balance text-4xl font-medium tracking-tight sm:text-5xl">
-          Кейсы из реальных проектов
+          {dictionary.portfolio.title}
         </h1>
         <p className="text-pretty text-muted-foreground">
-          Малый и средний бизнес. Каждый кейс — про конкретную боль клиента и
-          измеримый результат, а не про красивые технологии.
+          {dictionary.portfolio.subtitle}
         </p>
       </FadeIn>
 
@@ -71,13 +98,13 @@ export default async function PortfolioPage({
 
       {visible.length === 0 ? (
         <p className="mt-12 text-sm text-muted-foreground">
-          В этой категории пока нет опубликованных кейсов.
+          {dictionary.portfolio.emptyState}
         </p>
       ) : (
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((c, i) => (
             <FadeIn key={c.slug} delay={i * 0.04}>
-              <CaseCard caseMeta={c} />
+              <CaseCard caseMeta={c} dictionary={dictionary} locale={locale} />
             </FadeIn>
           ))}
         </div>

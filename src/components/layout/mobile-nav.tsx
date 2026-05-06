@@ -15,14 +15,19 @@ import {
 } from "@/components/ui/sheet";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+import { localizedHref, withoutLocalePrefix } from "@/lib/i18n/config";
+import { useDictionary, useLocale } from "@/lib/i18n/dictionary-context";
 
 export function MobileNav() {
-  const pathname = usePathname();
+  const rawPathname = usePathname();
+  const pathname = withoutLocalePrefix(rawPathname);
   const [open, setOpen] = React.useState(false);
+  const dict = useDictionary();
+  const locale = useLocale();
 
   React.useEffect(() => {
     setOpen(false);
-  }, [pathname]);
+  }, [rawPathname]);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -31,7 +36,7 @@ export function MobileNav() {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Открыть меню"
+            aria-label={dict.nav.openMenu}
             className="md:hidden"
           />
         }
@@ -46,7 +51,7 @@ export function MobileNav() {
         </SheetHeader>
         <nav
           className="flex flex-col gap-1 px-4 pb-6"
-          aria-label="Мобильная навигация"
+          aria-label={dict.nav.openMenu}
         >
           {siteConfig.nav.map((item) => {
             const isActive =
@@ -56,7 +61,7 @@ export function MobileNav() {
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={localizedHref(item.href, locale)}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "rounded-md px-3 py-2 text-base font-medium transition-colors",
@@ -65,7 +70,7 @@ export function MobileNav() {
                     : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                 )}
               >
-                {item.title}
+                {dict.nav[item.key]}
               </Link>
             );
           })}

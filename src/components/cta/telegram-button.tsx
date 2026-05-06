@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 type TelegramButtonProps = {
   size?: VariantProps<typeof buttonVariants>["size"];
   variant?: VariantProps<typeof buttonVariants>["variant"];
-  label?: string;
+  label: string;
   showIcon?: boolean;
   className?: string;
 };
@@ -17,7 +17,7 @@ type TelegramButtonProps = {
 export function TelegramButton({
   size = "default",
   variant = "default",
-  label = "Написать в Telegram",
+  label,
   showIcon = true,
   className,
 }: TelegramButtonProps) {

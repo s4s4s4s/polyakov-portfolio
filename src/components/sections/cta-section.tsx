@@ -5,8 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/container";
 import { TelegramButton } from "@/components/cta/telegram-button";
 import { FadeIn } from "@/components/motion/fade-in";
+import { localizedHref, type Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/dictionaries/ru";
 
-export function CtaSection() {
+type SectionProps = {
+  dictionary: Dictionary;
+  locale: Locale;
+};
+
+export function CtaSection({ dictionary, locale }: SectionProps) {
+  const t = dictionary.cta;
   return (
     <section className="py-24 sm:py-32" id="cta">
       <Container>
@@ -17,24 +25,20 @@ export function CtaSection() {
           />
           <div className="flex max-w-2xl flex-col gap-5">
             <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-              Что дальше
+              {t.eyebrow}
             </span>
             <h2 className="text-balance text-3xl font-medium leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-              Опишите задачу — пришлю прикидку по срокам и стоимости в течение дня.
+              {t.title}
             </h2>
-            <p className="text-pretty text-muted-foreground">
-              Сначала 20 минут на разговор: что у вас сейчас, что мешает, что
-              хотите получить. Если задача не моя — скажу честно и подскажу,
-              к кому обратиться.
-            </p>
+            <p className="text-pretty text-muted-foreground">{t.body}</p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <TelegramButton size="lg" />
+              <TelegramButton size="lg" label={t.primaryCta} />
               <Button
                 variant="ghost"
                 size="lg"
-                render={<Link href="/contact" />}
+                render={<Link href={localizedHref("/contact", locale)} />}
               >
-                Через форму
+                {t.secondaryCta}
               </Button>
             </div>
           </div>

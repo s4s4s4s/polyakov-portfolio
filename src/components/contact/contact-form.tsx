@@ -12,9 +12,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   HONEYPOT_FIELD,
-  contactSchema,
+  makeContactSchema,
   type ContactInput,
 } from "@/lib/validation/contact";
+import { useDictionary, useLocale } from "@/lib/i18n/dictionary-context";
 import { cn } from "@/lib/utils";
 
 type ApiResponse = {
@@ -24,6 +25,15 @@ type ApiResponse = {
 };
 
 export function ContactForm() {
+  const dictionary = useDictionary();
+  const locale = useLocale();
+  const t = dictionary.contact.form;
+
+  const schema = React.useMemo(
+    () => makeContactSchema(t.validation),
+    [t.validation],
+  );
+
   const [submitting, setSubmitting] = React.useState(false);
 
   const {
@@ -32,7 +42,7 @@ export function ContactForm() {
     reset,
     formState: { errors },
   } = useForm<ContactInput>({
-    resolver: zodResolver(contactSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       name: "",
       contact: "",
@@ -46,24 +56,26 @@ export function ContactForm() {
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          "x-locale": locale,
+        },
         body: JSON.stringify(values),
       });
 
-      const json = (await response.json().catch(() => null)) as ApiResponse | null;
+      const json = (await response
+        .json()
+        .catch(() => null)) as ApiResponse | null;
 
       if (!response.ok || !json?.ok) {
-        toast.error(
-          json?.message ??
-            "Не удалось отправить. Напишите в Telegram напрямую.",
-        );
+        toast.error(json?.message ?? t.toast.validationError);
         return;
       }
 
-      toast.success(json.message ?? "Сообщение отправлено.");
+      toast.success(json.message ?? t.toast.success);
       reset();
     } catch {
-      toast.error("Сетевая ошибка. Напишите в Telegram напрямую.");
+      toast.error(t.toast.networkError);
     } finally {
       setSubmitting(false);
     }
@@ -75,15 +87,11 @@ export function ContactForm() {
       className="flex flex-col gap-5"
       noValidate
     >
-      <Field
-        id="contact-name"
-        label="Имя"
-        error={errors.name?.message}
-      >
+      <Field id="contact-name" label={t.name.label} error={errors.name?.message}>
         <Input
           id="contact-name"
           autoComplete="name"
-          placeholder="Иван Петров"
+          placeholder={t.name.placeholder}
           aria-invalid={errors.name ? true : undefined}
           {...register("name")}
         />
@@ -91,14 +99,14 @@ export function ContactForm() {
 
       <Field
         id="contact-contact"
-        label="Telegram или email"
-        hint="Например, @ivan_petrov или ivan@company.ru"
+        label={t.contact.label}
+        hint={t.contact.hint}
         error={errors.contact?.message}
       >
         <Input
           id="contact-contact"
           autoComplete="off"
-          placeholder="@your_username"
+          placeholder={t.contact.placeholder}
           aria-invalid={errors.contact ? true : undefined}
           {...register("contact")}
         />
@@ -106,14 +114,14 @@ export function ContactForm() {
 
       <Field
         id="contact-message"
-        label="Что нужно сделать"
-        hint="Что у вас есть сейчас, что хотите получить, какие сроки"
+        label={t.message.label}
+        hint={t.message.hint}
         error={errors.message?.message}
       >
         <Textarea
           id="contact-message"
           rows={6}
-          placeholder="Бот для записи в косметологию, около 200 клиентов в месяц, интеграция с Yclients…"
+          placeholder={t.message.placeholder}
           aria-invalid={errors.message ? true : undefined}
           {...register("message")}
         />
@@ -123,7 +131,7 @@ export function ContactForm() {
         className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden"
         aria-hidden
       >
-        <Label htmlFor="contact-website">Сайт (не заполнять)</Label>
+        <Label htmlFor="contact-website">{t.honeypotLabel}</Label>
         <Input
           id="contact-website"
           tabIndex={-1}
@@ -134,13 +142,10 @@ export function ContactForm() {
 
       <Button type="submit" size="lg" disabled={submitting} className="self-start">
         <Send className="size-4" aria-hidden />
-        {submitting ? "Отправляю…" : "Отправить"}
+        {submitting ? t.submitting : t.submit}
       </Button>
 
-      <p className="text-xs text-muted-foreground">
-        Отправляя форму, вы соглашаетесь, что ваше сообщение поступит мне в
-        Telegram. Никакого CRM, никаких рассылок.
-      </p>
+      <p className="text-xs text-muted-foreground">{t.privacy}</p>
     </form>
   );
 }

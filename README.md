@@ -15,6 +15,7 @@
 - [Структура](#структура)
 - [Окружение `.env.local`](#окружение-envlocal)
 - [Контент: добавить кейс](#контент-добавить-кейс)
+- [Локализация (i18n)](#локализация-i18n)
 - [Деплой на Vercel](#деплой-на-vercel)
 - [Чек-лист перед публикацией](#чек-лист-перед-публикацией)
 - [Что заложено на будущее](#что-заложено-на-будущее)
@@ -52,34 +53,40 @@ pnpm dev
 ```
 src/
 ├── app/                            # App Router
-│   ├── api/contact/route.ts        # POST → Telegram
-│   ├── blog/                       # Заглушка + задел под /blog/[slug]
-│   ├── contact/page.tsx            # Форма + прямой TG-CTA
-│   ├── portfolio/                  # Список и [slug]-кейсы
-│   ├── layout.tsx                  # Шрифты, темы, header/footer, Toaster
-│   ├── page.tsx                    # Лендинг (собирает секции)
-│   ├── not-found.tsx               # 404 в стиле сайта
-│   ├── robots.ts / sitemap.ts      # Динамические robots.txt и sitemap.xml
+│   ├── [locale]/                   # ru | en | de — все страницы под локалью
+│   │   ├── layout.tsx              # Header/Footer + DictionaryProvider
+│   │   ├── page.tsx                # Лендинг (собирает секции)
+│   │   ├── portfolio/              # Список и [slug]-кейсы
+│   │   ├── blog/                   # Заглушка + задел под /blog/[slug]
+│   │   ├── contact/page.tsx        # Форма + прямой TG-CTA
+│   │   └── not-found.tsx           # 404 в стиле сайта (на нужном языке)
+│   ├── api/contact/route.ts        # POST → Telegram (читает x-locale)
+│   ├── layout.tsx                  # html/body, шрифты, темы, Toaster
+│   ├── not-found.tsx               # Глобальный 404 (выбор языка)
+│   ├── robots.ts / sitemap.ts      # Динамические robots.txt и sitemap.xml (с hreflang)
 │   └── globals.css                 # Tailwind v4 + zinc + #00D9A3
+├── middleware.ts                   # Авто-редирект / → /<locale> + cookie/Accept-Language
 ├── components/
 │   ├── ui/                         # shadcn/ui (генерируется CLI)
-│   ├── layout/                     # SiteHeader, SiteFooter, Container, Nav
+│   ├── layout/                     # SiteHeader, SiteFooter, Nav, LocaleSwitcher
 │   ├── sections/                   # Секции лендинга (по файлу на секцию)
 │   ├── portfolio/                  # CaseCard, CategoryFilter
 │   ├── contact/                    # ContactForm
 │   ├── motion/                     # FadeIn (framer-motion обёртка)
 │   ├── icons/                      # SimpleIcon (svg из simple-icons)
+│   ├── i18n/                       # LocaleLink (для client-компонентов)
 │   └── cta/                        # TelegramButton
 ├── content/
-│   ├── portfolio/*.mdx             # Кейсы (frontmatter + MDX)
+│   ├── portfolio/*.mdx             # Кейсы (frontmatter + MDX, на русском)
 │   └── blog/                       # Пусто пока — задел под блог
 ├── lib/
+│   ├── i18n/                       # config, dictionaries (ru/en/de), get-dictionary, context
 │   ├── mdx.ts                      # Чтение и парсинг MDX-кейсов
 │   ├── telegram.ts                 # sendTelegramMessage (server-only)
 │   ├── rate-limit.ts               # In-memory лимитер по IP
-│   ├── validation/contact.ts       # Zod-схема (общая front + back)
+│   ├── validation/contact.ts       # Zod-схема (фабрика по сообщениям локали)
 │   ├── storage.ts                  # Задел под persistence (см. ниже)
-│   ├── site-config.ts              # Имя, ник, ссылки, навигация
+│   ├── site-config.ts              # Имя, ник, ссылки, навигация (без текста)
 │   └── utils.ts                    # cn helper
 ├── types/case.ts                   # Типы и категории кейсов
 └── mdx-components.tsx              # Кастомная типографика для MDX
@@ -144,9 +151,50 @@ published: true  # false → скрыть, не удаляя файл
 ```
 
 2. Кейс автоматически появится:
-   - на `/portfolio` (с фильтром по `category`)
-   - в `sitemap.xml`
+   - на `/<locale>/portfolio` во всех трёх локалях (с фильтром по `category`)
+   - в `sitemap.xml` (с `xhtml:link rel="alternate" hreflang="…"`)
    - в превью на лендинге (если `featured: true`, иначе по дате)
+
+Сами тексты кейсов хранятся на русском — это реальные проекты для
+русскоязычных клиентов. На EN/DE-страницах кейса показывается уведомление
+«Case content is in Russian / Case-Text auf Russisch». Менять контент кейса
+по локалям не нужно: все интерфейсные подписи (категория, «Клиент / Период /
+Стек», CTA, метаданные) уже переведены через словарь.
+
+## Локализация (i18n)
+
+Поддерживаются три языка: **ru** (по умолчанию), **en**, **de**.
+
+- Все маршруты живут под `/<locale>/…`. Корень `/` редиректится на нужный
+  язык middleware-ом (`src/middleware.ts`):
+  1. Если есть cookie `NEXT_LOCALE` (и значение — валидная локаль) — она.
+  2. Иначе — `Accept-Language` пользователя.
+  3. Иначе — `defaultLocale` (`ru`).
+- Переключатель языка в шапке (`LocaleSwitcher`) сохраняет выбор в cookie
+  `NEXT_LOCALE` (1 год, `samesite=lax`) и подменяет префикс в текущем URL.
+- Словари: `src/lib/i18n/dictionaries/{ru,en,de}.ts`. Тип `Dictionary`
+  определён в `ru.ts` и проверяется TypeScript-ом — при добавлении нового
+  ключа в `ru.ts` сборка упадёт, пока не дополнить `en.ts` и `de.ts`.
+- Server-компоненты получают словарь через `getDictionary(locale)` и пробрасывают
+  prop-ом. Client-компоненты читают через `useDictionary()` / `useLocale()` из
+  `src/lib/i18n/dictionary-context.tsx`.
+- Внутренние ссылки строятся через `localizedHref(href, locale)` (server) или
+  `<LocaleLink>` (client) — оба добавляют префикс локали.
+- API `/api/contact` читает заголовок `x-locale` (его шлёт ContactForm) и
+  возвращает сообщения об ошибках на нужном языке. Zod-схема собирается
+  фабрикой `makeContactSchema(messages)` — формы и API делят валидацию,
+  но сообщения подменяются через словарь.
+- SEO: `<html lang>` ставится в root layout по `x-locale`-заголовку из
+  middleware; `sitemap.xml` содержит все три варианта каждой страницы с
+  `xhtml:link rel="alternate" hreflang="…"`; в `generateMetadata` каждого
+  роута проставлены `alternates.languages`.
+
+### Добавить новый язык
+
+1. Добавить код в `locales` и `localeMeta` в `src/lib/i18n/config.ts`.
+2. Создать `src/lib/i18n/dictionaries/<code>.ts` (TS подскажет недостающие ключи).
+3. Зарегистрировать в `src/lib/i18n/get-dictionary.ts`.
+4. Цвет, шрифт, дизайн — без изменений: всё параметризовано словарём.
 
 ## Деплой на Vercel
 
